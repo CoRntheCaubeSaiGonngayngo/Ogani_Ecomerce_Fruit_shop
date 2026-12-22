@@ -1,0 +1,44 @@
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+publish/
+artifacts/
+TestResults/
+
+# NuGet
+packages/
+*.nupkg
+*.snupkg
+
+# Logs and coverage
+*.log
+coverage/
+coverage.*
+
+# Local IDE and OS files
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local configuration and secrets
+appsettings.json
+appsettings.*.json
+!appsettings.example.json
+Properties/serviceDependencies.local.json
+Properties/serviceDependencies.local.json.user
+secrets.json
+*.jwk
+
+# Front-end dependencies, if present
+node_modules/
+# Codex build check folders
+.codex-build-check-*/

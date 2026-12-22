@@ -1,0 +1,89 @@
+@model WebApplication1.Models.Order
+
+@{
+    ViewData["Title"] = "Theo dõi đơn hàng";
+}
+
+<section class="breadcrumb-section set-bg" data-setbg="/images/breadcrumb.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>Theo dõi đơn hàng</h2>
+                    <div class="breadcrumb__option">
+                        <a href="~/Home">Trang chủ</a>
+                        <span>Theo dõi đơn hàng</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checkout spad">
+    <div class="container">
+        <div class="checkout__form">
+            <h4>Tra cứu tiến độ</h4>
+            <form method="get" asp-action="Track" asp-controller="Order">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="checkout__input">
+                            <p>Mã đơn hàng</p>
+                            <input type="number" name="orderId" value="@ViewBag.OrderId">
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <div class="checkout__input">
+                            <p>Số điện thoại</p>
+                            <input type="text" name="phone" value="@ViewBag.Phone">
+                        </div>
+                    </div>
+                    <div class="col-md-4 d-flex align-items-end">
+                        <button type="submit" class="site-btn mb-4">TRA CỨU</button>
+                    </div>
+                </div>
+            </form>
+
+            @if (ViewBag.Message != null)
+            {
+                <div class="alert alert-warning">@ViewBag.Message</div>
+            }
+
+            @if (Model != null)
+            {
+                <div class="card mt-4">
+                    <div class="card-body">
+                        <h5>Đơn hàng #@Model.Id</h5>
+                        <p>Ngày đặt: @Model.OrderDate.ToString("dd/MM/yyyy HH:mm")</p>
+                        <p>Khách hàng: @Model.FirstName @Model.LastName - @Model.Phone</p>
+                        <p>Trạng thái: <strong>@Model.Status</strong></p>
+                        <p>Tổng tiền: @Model.TotalAmount.ToString("N0") VNĐ</p>
+                        @if (!string.IsNullOrEmpty(Model.VoucherCode))
+                        {
+                            <p>Voucher: @Model.VoucherCode (-@Model.DiscountAmount.ToString("N0") VNĐ)</p>
+                        }
+                        <table class="table table-bordered">
+                            <thead>
+                                <tr>
+                                    <th>Sản phẩm</th>
+                                    <th>Số lượng</th>
+                                    <th>Đơn giá</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var detail in Model.OrderDetails)
+                                {
+                                    <tr>
+                                        <td>@detail.Product?.Name</td>
+                                        <td>@detail.Quantity</td>
+                                        <td>@detail.UnitPrice.ToString("N0") VNĐ</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</section>

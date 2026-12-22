@@ -1,0 +1,92 @@
+@model WebApplication1.Areas.Admin.Models.UserAdminEditViewModel
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="UserName" class="form-label">Tên đăng nhập</label>
+            <input asp-for="UserName" class="form-control" />
+            <span asp-validation-for="UserName" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="DisplayName" class="form-label">Họ tên</label>
+            <input asp-for="DisplayName" class="form-control" />
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="PhoneNumber" class="form-label">Số điện thoại</label>
+            <input asp-for="PhoneNumber" class="form-control" />
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="BirthDay" class="form-label">Ngày sinh</label>
+            <input asp-for="BirthDay" type="date" class="form-control" value="@Model.BirthDay.ToString("yyyy-MM-dd")" />
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="RewardPoints" class="form-label">Điểm tích lũy</label>
+            <input asp-for="RewardPoints" type="number" min="0" class="form-control" />
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="CustomerRank" class="form-label">Hạng thành viên</label>
+            <select asp-for="CustomerRank" class="form-control">
+                <option value="Thuong">Thường</option>
+                <option value="The Bac">Thẻ Bạc</option>
+                <option value="The Vang">Thẻ Vàng</option>
+                <option value="The Bach Kim">Thẻ Bạch Kim</option>
+            </select>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="Address1" class="form-label">Địa chỉ 1</label>
+            <input asp-for="Address1" class="form-control" />
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="Address2" class="form-label">Địa chỉ 2</label>
+            <input asp-for="Address2" class="form-control" />
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="BankAccountInfo" class="form-label">Thông tin ngân hàng</label>
+            <input asp-for="BankAccountInfo" class="form-control" />
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            <label asp-for="RoleName" class="form-label">Quyền</label>
+            <select asp-for="RoleName" asp-items="ViewBag.Roles" class="form-control"></select>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="mb-3">
+            <label asp-for="NewPassword" class="form-label">Mật khẩu mới</label>
+            <input asp-for="NewPassword" type="password" class="form-control" />
+        </div>
+    </div>
+</div>

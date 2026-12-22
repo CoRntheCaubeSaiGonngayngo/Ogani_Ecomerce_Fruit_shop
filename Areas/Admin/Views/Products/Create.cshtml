@@ -1,0 +1,120 @@
+﻿@model WebApplication1.Areas.Admin.Models.ProductViewModel
+
+@{
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-primary text-white">
+        <h4 class="mb-0">Thêm Sản Phẩm Mới</h4>
+    </div>
+    <div class="card-body">
+        <form asp-area="Admin" asp-controller="Products" asp-action="Create" method="post">
+            @Html.AntiForgeryToken()
+
+            <div class="form-group mb-3">
+                <label asp-for="Name" class="form-label">Tên sản phẩm</label>
+                <input asp-for="Name" class="form-control" name="Name" required />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Description" class="form-label">Mô tả</label>
+                <textarea asp-for="Description" class="form-control" name="Description" rows="3"></textarea>
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="Price" class="form-label">Giá</label>
+                <input asp-for="Price" type="number" name="Price" step="1" class="form-control" required />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="form-group mb-3">
+                        <label asp-for="Stock" class="form-label">Tồn kho</label>
+                        <input asp-for="Stock" type="number" min="0" class="form-control" />
+                        <span asp-validation-for="Stock" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="form-group mb-3">
+                        <label asp-for="SoldCount" class="form-label">Đã bán</label>
+                        <input asp-for="SoldCount" type="number" min="0" class="form-control" />
+                    </div>
+                </div>
+                <div class="col-md-4 d-flex align-items-center">
+                    <div>
+                        <div class="form-check">
+                            <input asp-for="IsVisible" class="form-check-input" />
+                            <label asp-for="IsVisible" class="form-check-label">Hiển thị bán</label>
+                        </div>
+                        <div class="form-check">
+                            <input asp-for="IsHot" class="form-check-input" />
+                            <label asp-for="IsHot" class="form-check-label">Sản phẩm HOT</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="CategoryId" class="form-label">Danh mục</label>
+                <select asp-for="CategoryId" class="form-control" name="CategoryId" asp-items="ViewBag.CategoryId" required>
+                    @foreach (var item in (SelectList)ViewBag.CategoryId)
+
+                    {
+                        <option value="@item.Value">@item.Text</option>
+                    }
+                </select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label asp-for="ImageUrl" class="form-label">Ảnh chính</label>
+                <input asp-for="ImageUrl" class="form-control" name="ImageUrl" placeholder="Nhập URL ảnh chính" required />
+                <span asp-validation-for="ImageUrl" class="text-danger"></span>
+            </div>
+
+            <div class="form-group mb-3">
+                <label class="form-label">Ảnh phụ</label>
+                <div id="subImagesContainer"></div>
+                <button type="button" id="addSubImage" class="btn btn-secondary mt-2">
+                    <i class="fa fa-plus"></i> Thêm ảnh phụ
+                </button>
+            </div>
+
+            <div class="form-group text-end">
+                <button type="submit" class="btn btn-success">
+                    <i class="fa fa-save"></i> Lưu sản phẩm
+                </button>
+                <a asp-action="Index" class="btn btn-outline-secondary ms-2">
+                    <i class="fa fa-arrow-left"></i> Quay lại danh sách
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        document.getElementById('addSubImage').addEventListener('click', function () {
+            const container = document.getElementById('subImagesContainer');
+            const index = container.children.length;
+            const newInput = document.createElement('div');
+            newInput.className = 'input-group mb-2';
+            newInput.innerHTML = `
+                        <input type="text" name="SubImageUrls[${index}]" class="form-control" placeholder="Nhập URL ảnh phụ" />
+                        <button type="button" class="btn btn-danger remove-sub-image">
+                            <i class="fa fa-trash"></i>
+                        </button>
+                    `;
+            container.appendChild(newInput);
+
+            newInput.querySelector('.remove-sub-image').addEventListener('click', function () {
+                container.removeChild(newInput);
+            });
+        });
+    </script>
+}

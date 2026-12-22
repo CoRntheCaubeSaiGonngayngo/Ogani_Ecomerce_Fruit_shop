@@ -1,0 +1,97 @@
+@model WebApplication1.Areas.Admin.Models.RevenueReportViewModel
+
+@{
+    ViewData["Title"] = "Báo cáo doanh thu";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1>Báo cáo doanh thu</h1>
+
+<form method="get" class="row mb-4">
+    <div class="col-md-3">
+        <label class="form-label">Từ ngày</label>
+        <input type="date" name="fromDate" value="@Model.FromDate?.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Đến ngày</label>
+        <input type="date" name="toDate" value="@Model.ToDate?.ToString("yyyy-MM-dd")" class="form-control" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label">Trạng thái</label>
+        <select name="status" class="form-control">
+            <option value="All" selected="@(Model.Status == "All" ? "selected" : null)">Tất cả</option>
+            @foreach (var item in ViewBag.Statuses as IReadOnlyList<string>)
+            {
+                <option value="@item" selected="@(Model.Status == item ? "selected" : null)">@item</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex align-items-end">
+        <button type="submit" class="btn btn-primary">Lọc báo cáo</button>
+    </div>
+</form>
+
+<div class="row mb-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Doanh thu đơn đã giao</h5>
+                <p class="card-text h3">@Model.TotalRevenue.ToString("N0") VNĐ</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <h5 class="card-title">Số đơn trong bộ lọc</h5>
+                <p class="card-text h3">@Model.TotalOrders</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h4>Phân loại theo trạng thái</h4>
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Trạng thái</th>
+            <th>Số đơn</th>
+            <th>Doanh thu ghi nhận</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var row in Model.StatusRows)
+        {
+            <tr>
+                <td>@row.Status</td>
+                <td>@row.Count</td>
+                <td>@row.Revenue.ToString("N0") VNĐ</td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+<h4>Đơn hàng gần nhất</h4>
+<table class="table table-striped">
+    <thead>
+        <tr>
+            <th>Mã</th>
+            <th>Khách hàng</th>
+            <th>Ngày đặt</th>
+            <th>Trạng thái</th>
+            <th>Tổng tiền</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var order in Model.Orders)
+        {
+            <tr>
+                <td>@order.Id</td>
+                <td>@order.CustomerName</td>
+                <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@order.Status</td>
+                <td>@order.TotalAmount.ToString("N0") VNĐ</td>
+            </tr>
+        }
+    </tbody>
+</table>

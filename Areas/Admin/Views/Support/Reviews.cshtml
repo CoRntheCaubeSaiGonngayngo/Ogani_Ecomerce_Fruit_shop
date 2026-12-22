@@ -1,0 +1,30 @@
+@model List<WebApplication1.Models.Review>
+
+@{
+    ViewData["Title"] = "Đánh giá sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1>Đánh giá sản phẩm</h1>
+
+<table class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Người dùng</th>
+            <th>Rating</th>
+            <th>Bình luận</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.UserId</td>
+                <td>@item.Rating</td>
+                <td>@item.Comment</td>
+            </tr>
+        }
+    </tbody>
+</table>

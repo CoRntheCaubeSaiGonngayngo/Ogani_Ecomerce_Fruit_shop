@@ -1,0 +1,558 @@
+﻿@model WebApplication1.Models.ShopViewModel
+
+@{
+    ViewData["Title"] = "Shop";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+<section class="breadcrumb-section set-bg" data-setbg="images/breadcrumb.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>Organi Shop</h2>
+                    <div class="breadcrumb__option">
+                        <a href="~/Home">Trang chủ</a>
+                        <span>Shop</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<section class="product spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-3 col-md-5">
+                <div class="sidebar">
+                    <div class="sidebar__item">
+                        <h4>Tìm kiếm nâng cao</h4>
+                        <form method="get" asp-action="Index" id="filterForm" class="advanced-filter">
+                            <div class="advanced-filter__field">
+                                <input type="text" name="keyword" value="@ViewBag.Keyword" placeholder="Tên, mô tả, danh mục..." class="form-control" />
+                            </div>
+                            <div class="advanced-filter__field">
+                                <select name="categoryId" class="form-control">
+                                    <option value="0" selected="@(ViewBag.CurrentCategoryId == 0 ? "selected" : null)">Tất cả danh mục</option>
+                                    @foreach (var category in Model.Categories)
+                                    {
+                                        <option value="@category.Id" selected="@(ViewBag.CurrentCategoryId == category.Id ? "selected" : null)">@category.Name</option>
+                                    }
+                                </select>
+                            </div>
+                            <div class="advanced-filter__field">
+                                <select name="minRating" class="form-control">
+                                    <option value="">Mọi đánh giá</option>
+                                    <option value="4" selected="@((ViewBag.MinRating as decimal?) == 4 ? "selected" : null)">Từ 4 sao</option>
+                                    <option value="3" selected="@((ViewBag.MinRating as decimal?) == 3 ? "selected" : null)">Từ 3 sao</option>
+                                    <option value="2" selected="@((ViewBag.MinRating as decimal?) == 2 ? "selected" : null)">Từ 2 sao</option>
+                                </select>
+                            </div>
+                            <input type="hidden" name="sort" value="@ViewBag.CurrentSort" />
+                            <div class="advanced-filter__toggles">
+                                <label class="advanced-filter__toggle" for="inStockOnly">
+                                    <input type="checkbox" name="inStockOnly" value="true" id="inStockOnly" checked="@(ViewBag.InStockOnly == true ? "checked" : null)" />
+                                    <span>Còn hàng</span>
+                                </label>
+                                <label class="advanced-filter__toggle" for="hotOnly">
+                                    <input type="checkbox" name="hotOnly" value="true" id="hotOnly" checked="@(ViewBag.HotOnly == true ? "checked" : null)" />
+                                    <span>Sản phẩm hot</span>
+                                </label>
+                                <label class="advanced-filter__toggle" for="discountedOnly">
+                                    <input type="checkbox" name="discountedOnly" value="true" id="discountedOnly" checked="@(ViewBag.DiscountedOnly == true ? "checked" : null)" />
+                                    <span>Đang khuyến mãi</span>
+                                </label>
+                            </div>
+                            <div class="advanced-filter__price">
+                                <div class="advanced-filter__price-head">
+                                    <span>Khoảng giá</span>
+                                    <strong><span id="minPriceLabel"></span> - <span id="maxPriceLabel"></span></strong>
+                                </div>
+                                <input type="hidden" id="minamount" name="minPrice" value="@ViewBag.MinPrice">
+                                <input type="hidden" id="maxamount" name="maxPrice" value="@ViewBag.MaxPrice">
+                                <div class="price-range ui-slider ui-corner-all ui-slider-horizontal ui-widget ui-widget-content"
+                                     data-min="0" data-max="1000000">
+                                    <div class="ui-slider-range ui-corner-all ui-widget-header"></div>
+                                    <span tabindex="0" class="ui-slider-handle ui-corner-all ui-state-default"></span>
+                                    <span tabindex="0" class="ui-slider-handle ui-corner-all ui-state-default"></span>
+                                </div>
+                            </div>
+                            <div class="advanced-filter__actions">
+                                <button type="submit" class="site-btn">Lọc sản phẩm</button>
+                                <a asp-action="Index" class="advanced-filter__clear">Xóa lọc</a>
+                            </div>
+                        </form>
+                    </div>
+                    <div class="sidebar__item">
+                        <h4>Danh mục</h4>
+                        <ul>
+                            <li>
+                                <a href="@Url.Action("Index", new { page = 1, sort = ViewBag.CurrentSort, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice, categoryId = 0, keyword = ViewBag.Keyword, inStockOnly = ViewBag.InStockOnly, hotOnly = ViewBag.HotOnly, discountedOnly = ViewBag.DiscountedOnly, minRating = ViewBag.MinRating })"
+                                   class="@(ViewBag.CurrentCategoryId == 0 ? "active" : "")">
+                                    Tất cả
+                                </a>
+                            </li>
+                            @foreach (var category in Model.Categories)
+                            {
+                                <li>
+                                    <a href="@Url.Action("Index", new { page = 1, sort = ViewBag.CurrentSort, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice, categoryId = category.Id, keyword = ViewBag.Keyword, inStockOnly = ViewBag.InStockOnly, hotOnly = ViewBag.HotOnly, discountedOnly = ViewBag.DiscountedOnly, minRating = ViewBag.MinRating })"
+                                       class="@(ViewBag.CurrentCategoryId == category.Id ? "active" : "")">
+                                        @category.Name
+                                    </a>
+                                </li>
+                            }
+                        </ul>
+                    </div>
+                    <div class="sidebar__item">
+                        <div class="latest-product__text">
+                            <h4>Mới nhất</h4>
+                            <div class="latest-product__slider owl-carousel">
+                                @{
+                                    var latestChunks = Model.LatestProducts
+                                    .Select((product, index) => new { Product = product, Index = index })
+                                    .GroupBy(x => x.Index / 3);
+                                }
+                                @foreach (var group in latestChunks)
+                                {
+                                    <div class="latest-prdouct__slider__item">
+                                        @foreach (var item in group)
+                                        {
+                                            <a asp-controller="Shop" asp-action="Details" asp-route-id="@item.Product.Id" class="latest-product__item">
+                                                <div class="latest-product__item__pic">
+                                                    <img src="@(string.IsNullOrEmpty(item.Product.ImageUrl) ? "/images/latest-product/default.jpg" : item.Product.ImageUrl)" alt="">
+                                                </div>
+                                                <div class="latest-product__item__text">
+                                                    <h6>@item.Product.Name</h6>
+                                                    <span>@item.Product.Price.ToString("C")</span>
+                                                </div>
+                                            </a>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-9 col-md-7">
+                <div class="product__discount">
+                    <div class="section-title product__discount__title">
+                        <h2>Khuyến mãi</h2>
+                    </div>
+                    <div class="row">
+                        <div class="product__discount__slider owl-carousel">
+                            @foreach (var product in Model.DiscountedProducts)
+                            {
+                                var originalPrice = product.iPrice;
+                                <div class="col-lg-4">
+                                    <div class="product__discount__item">
+                                        <div class="product__discount__item__pic set-bg"
+                                             data-setbg="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/product/discount/default.jpg" : product.ImageUrl)">
+                                            <div class="product__discount__percent">- @(product.Discount.HasValue ? product.Discount.Value.ToString("#,##0.##") : "0") %</div>                                            <ul class="product__item__pic__hover">
+                                                <li><a href="#"><i class="fa fa-heart"></i></a></li>
+                                                <li>
+                                                    <a href="#" class="share-product"
+                                                       data-product-name="@product.Name"
+                                                       data-product-url="@Url.Action("Details", "Shop", new { id = product.Id }, protocol: Context.Request.Scheme)"
+                                                       data-product-image="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/product/default.jpg" : product.ImageUrl)">
+                                                        <i class="fa fa-retweet"></i>
+                                                    </a>
+                                                </li>
+                                                <li>
+                                                    @if (product.Stock > 0)
+                                                    {
+                                                        <a href="#" class="add-to-cart" data-product-id="@product.Id">
+                                                            <i class="fa fa-shopping-cart"></i>
+                                                        </a>
+                                                    }
+                                                </li>
+                                            </ul>
+                                            @if (product.Stock <= 0)
+                                            {
+                                                <div class="product__discount__percent">Cháy hàng</div>
+                                            }
+                                        </div>
+                                        <div class="product__discount__item__text">
+                                            <span>@(product.Category?.Name ?? "Uncategorized")</span>
+                                            <h5><a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h5>
+                                            <div class="product__item__price">@product.Price.ToString("C") <span>@originalPrice.ToString("C")</span></div>
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+                <div class="filter__item">
+                    <div class="row">
+                        <div class="col-lg-4 col-md-5">
+                            <div class="filter__sort">
+                                <form method="get" action="@Url.Action("Index")">
+                                    <span>Sắp xếp theo</span>
+                                    <select name="sort" onchange="this.form.submit()">
+                                        <option value="0" selected="@(ViewBag.CurrentSort == 0 ? "selected" : null)">Mặc định</option>
+                                        <option value="1" selected="@(ViewBag.CurrentSort == 1 ? "selected" : null)">Giá: Thấp đến Cao</option>
+                                        <option value="2" selected="@(ViewBag.CurrentSort == 2 ? "selected" : null)">Giá: Cao đến Thấp</option>
+                                        <option value="3" selected="@(ViewBag.CurrentSort == 3 ? "selected" : null)">Mới nhất</option>
+                                        <option value="4" selected="@(ViewBag.CurrentSort == 4 ? "selected" : null)">Bán chạy</option>
+                                        <option value="5" selected="@(ViewBag.CurrentSort == 5 ? "selected" : null)">Đánh giá cao</option>
+                                        <option value="6" selected="@(ViewBag.CurrentSort == 6 ? "selected" : null)">Giảm giá nhiều</option>
+                                    </select>
+                                    <input type="hidden" name="page" value="1" />
+                                    <input type="hidden" name="keyword" value="@ViewBag.Keyword" />
+                                    <input type="hidden" name="categoryId" value="@ViewBag.CurrentCategoryId" />
+                                    <input type="hidden" name="minPrice" value="@ViewBag.MinPrice" />
+                                    <input type="hidden" name="maxPrice" value="@ViewBag.MaxPrice" />
+                                    <input type="hidden" name="inStockOnly" value="@ViewBag.InStockOnly" />
+                                    <input type="hidden" name="hotOnly" value="@ViewBag.HotOnly" />
+                                    <input type="hidden" name="discountedOnly" value="@ViewBag.DiscountedOnly" />
+                                    <input type="hidden" name="minRating" value="@ViewBag.MinRating" />
+                                </form>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-4">
+                            <div class="filter__found">
+                                <h6><span>@ViewBag.TotalProducts</span> Sản phẩm được tìm thấy</h6>
+                            </div>
+                        </div>
+                        <div class="col-lg-4 col-md-3">
+                            <div class="filter__option">
+                                <span class="icon_grid-2x2"></span>
+                                <span class="icon_ul"></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="row">
+                    @foreach (var product in Model.Products)
+                    {
+                        <div class="col-lg-4 col-md-6 col-sm-6">
+                            <div class="product__item">
+                                <div class="product__item__pic set-bg" data-setbg="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/product/default.jpg" : product.ImageUrl)">
+                                    <ul class="product__item__pic__hover">
+                                        <li><a href="#"><i class="fa fa-heart"></i></a></li>
+                                        <li>
+                                            <a href="#" class="share-product"
+                                               data-product-name="@product.Name"
+                                               data-product-url="@Url.Action("Details", "Shop", new { id = product.Id }, protocol: Context.Request.Scheme)"
+                                               data-product-image="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/product/default.jpg" : product.ImageUrl)">
+                                                <i class="fa fa-retweet"></i>
+                                            </a>
+                                        </li>
+                                        <li>
+                                            @if (product.Stock > 0)
+                                            {
+                                                <a href="#" class="add-to-cart" data-product-id="@product.Id">
+                                                    <i class="fa fa-shopping-cart"></i>
+                                                </a>
+                                            }
+                                        </li>
+                                    </ul>
+                                    @if (product.Stock <= 0)
+                                    {
+                                        <span class="badge badge-danger" style="position:absolute; top:10px; left:10px;">Cháy hàng</span>
+                                    }
+                                </div>
+                                <div class="product__item__text">
+                                    <h6><a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h6>
+                                    <h5>@product.Price.ToString("C")</h5>
+                                    <span>@(product.Stock > 0 ? $"Còn {product.Stock}" : "Cháy hàng")</span>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+                <div class="product__pagination">
+                    @if (ViewBag.CurrentPage > 1)
+                    {
+                        <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage - 1, sort = ViewBag.CurrentSort, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice, categoryId = ViewBag.CurrentCategoryId, keyword = ViewBag.Keyword, inStockOnly = ViewBag.InStockOnly, hotOnly = ViewBag.HotOnly, discountedOnly = ViewBag.DiscountedOnly, minRating = ViewBag.MinRating })"><i class="fa fa-long-arrow-left"></i></a>
+                    }
+
+                    @for (int i = 1; i <= ViewBag.TotalPages; i++)
+                    {
+                        <a href="@Url.Action("Index", new { page = i, sort = ViewBag.CurrentSort, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice, categoryId = ViewBag.CurrentCategoryId, keyword = ViewBag.Keyword, inStockOnly = ViewBag.InStockOnly, hotOnly = ViewBag.HotOnly, discountedOnly = ViewBag.DiscountedOnly, minRating = ViewBag.MinRating })" class="@(i == ViewBag.CurrentPage ? "active" : "")">@i</a>
+                    }
+
+                    @if (ViewBag.CurrentPage < ViewBag.TotalPages)
+                    {
+                        <a href="@Url.Action("Index", new { page = ViewBag.CurrentPage + 1, sort = ViewBag.CurrentSort, minPrice = ViewBag.MinPrice, maxPrice = ViewBag.MaxPrice, categoryId = ViewBag.CurrentCategoryId, keyword = ViewBag.Keyword, inStockOnly = ViewBag.InStockOnly, hotOnly = ViewBag.HotOnly, discountedOnly = ViewBag.DiscountedOnly, minRating = ViewBag.MinRating })"><i class="fa fa-long-arrow-right"></i></a>
+                    }
+                </div>
+
+            </div>
+        </div>
+    </div>
+</section>
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://code.jquery.com/ui/1.12.1/jquery-ui.min.js"></script>
+    <link rel="stylesheet" href="https://code.jquery.com/ui/1.12.1/themes/base/jquery-ui.css" />
+    <script>
+        $(document).ready(function () {
+            function formatPrice(value) {
+                return Number(value).toLocaleString('vi-VN') + 'đ';
+            }
+
+            function syncPriceLabels(min, max) {
+                $("#minamount").val(min);
+                $("#maxamount").val(max);
+                $("#minPriceLabel").text(formatPrice(min));
+                $("#maxPriceLabel").text(formatPrice(max));
+            }
+
+            // Khởi tạo thanh trượt giá
+            $(".price-range").slider({
+                range: true,
+                min: 0,
+                max: 1000000,
+                values: [@(ViewBag.MinPrice ?? 0), @(ViewBag.MaxPrice ?? 1000000)],
+                slide: function (event, ui) {
+                    syncPriceLabels(ui.values[0], ui.values[1]);
+                },
+                stop: function (event, ui) {
+                    $("#filterForm").submit();
+                }
+            });
+
+            syncPriceLabels($(".price-range").slider("values", 0), $(".price-range").slider("values", 1));
+
+            // Xử lý thêm vào giỏ hàng bằng AJAX
+            $('.add-to-cart').click(function (e) {
+                e.preventDefault(); // Ngăn chuyển hướng mặc định
+                var productId = $(this).data('product-id');
+
+                $.ajax({
+                    url: '@Url.Action("AddToCart", "Cart")',
+                    type: 'POST',
+                    data: { productId: productId, quantity: 1 },
+                    success: function (response) {
+                        if (response.success) {
+                            // Cập nhật số lượng giỏ hàng (số mặt hàng)
+                            $("#cart-count").text(response.cartCount);
+                            $("#cart-count-mobile").text(response.cartCount);
+
+                            // Cập nhật tổng số lượng sản phẩm (bao gồm số lượng của từng mặt hàng)
+                            $("#total-quantity").text(response.totalQuantity);
+
+                            // Cập nhật tổng tiền
+                            $(".header__cart__price span").text(response.cartTotal + "đ");
+                                        $('.add-to-wishlist').click(function (e) {
+            e.preventDefault();
+            var productId = $(this).data('product-id');
+            var heartButton = $(this);
+
+            $.ajax({
+                url: '/Wishlist/ToggleWishlist',
+                type: 'POST',
+                data: { productId: productId },
+                success: function (response) {
+                    if (response.success) {
+                        if (response.isAdded) {
+                            heartButton.find('i').css('color', 'red');
+                        } else {
+                            heartButton.find('i').css('color', '');
+                        }
+                        $("#wishlist-count").text(response.wishlistCount);
+                        $("#wishlist-count-mobile").text(response.wishlistCount);
+
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Thành công',
+                            text: response.message,
+                            timer: 1500,
+                            showConfirmButton: false
+                        });
+                    }
+                }
+            });
+        });
+
+                                    Swal.fire({
+                                icon: 'success',
+                                title: 'Success',
+                                text: response.message,
+                                timer: 1500
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Error',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Error',
+                            text: 'An error occurred while adding to cart.'
+                        });
+                    }
+                });
+            });
+
+            // Xử lý chia sẻ sản phẩm
+            $('.share-product').click(function (e) {
+                e.preventDefault();
+                var productName = $(this).data('product-name');
+                var productUrl = $(this).data('product-url');
+                var productImage = $(this).data('product-image');
+
+                // Tạo nội dung chia sẻ
+                var shareText = `Check out this product: ${productName} - ${productUrl}`;
+
+                // Tùy chọn chia sẻ
+                Swal.fire({
+                    title: 'Share this product',
+                    html: `
+                                        <div>
+                                            <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productUrl)}&quote=${encodeURIComponent(shareText)}" target="_blank" class="btn btn-primary" style="margin: 5px;">
+                                                <i class="fa fa-facebook"></i> Share on Facebook
+                                            </a>
+                                            <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}" target="_blank" class="btn btn-info" style="margin: 5px;">
+                                                <i class="fa fa-twitter"></i> Share on Twitter
+                                            </a>
+                                        </div>
+                                    `,
+                    showConfirmButton: false,
+                    showCancelButton: true,
+                    cancelButtonText: 'Close'
+                });
+            });
+        });
+    </script>
+    <style>
+        .sidebar__item ul li a.active {
+            font-weight: bold;
+            color: #e53637; /* Màu đỏ để highlight danh mục được chọn */
+        }
+
+        .advanced-filter {
+            background: #ffffff;
+            border: 1px solid #edf0f2;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.04);
+        }
+
+        .advanced-filter__field {
+            margin-bottom: 10px;
+        }
+
+        .advanced-filter .form-control {
+            height: 46px;
+            border-color: #dfe5ea;
+            border-radius: 6px;
+            color: #1f2933;
+            font-size: 15px;
+            padding: 10px 12px;
+        }
+
+        .advanced-filter .form-control:focus {
+            border-color: #7fad39;
+            box-shadow: 0 0 0 3px rgba(127, 173, 57, 0.14);
+        }
+
+        .advanced-filter__toggles {
+            display: grid;
+            gap: 8px;
+            margin: 14px 0 16px;
+        }
+
+        .advanced-filter__toggle {
+            display: flex;
+            align-items: center;
+            min-height: 38px;
+            margin: 0;
+            padding: 8px 10px;
+            border: 1px solid #edf0f2;
+            border-radius: 6px;
+            color: #25313c;
+            font-size: 15px;
+            line-height: 1.25;
+            cursor: pointer;
+            background: #fbfcfb;
+        }
+
+        .advanced-filter__toggle input {
+            position: static;
+            width: 16px;
+            height: 16px;
+            margin: 0 9px 0 0;
+            flex: 0 0 auto;
+            accent-color: #7fad39;
+        }
+
+        .advanced-filter__price {
+            padding: 14px 4px 10px;
+        }
+
+        .advanced-filter__price-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 14px;
+            color: #6b7280;
+            font-size: 14px;
+        }
+
+        .advanced-filter__price-head strong {
+            color: #1f2933;
+            font-size: 13px;
+            white-space: nowrap;
+        }
+
+        .advanced-filter .price-range {
+            height: 6px;
+            margin: 0 8px 4px;
+            border: none;
+            background: #e9eef2;
+        }
+
+        .advanced-filter .price-range .ui-slider-range {
+            background: #7fad39;
+        }
+
+        .advanced-filter .price-range .ui-slider-handle {
+            top: -6px;
+            width: 18px;
+            height: 18px;
+            border: 3px solid #ffffff;
+            border-radius: 50%;
+            background: #7fad39;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            outline: none;
+        }
+
+        .advanced-filter__actions {
+            display: grid;
+            gap: 8px;
+            margin-top: 14px;
+        }
+
+        .advanced-filter__actions .site-btn {
+            width: 100%;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .advanced-filter__clear {
+            display: block;
+            width: 100%;
+            height: 42px;
+            border: 1px solid #dfe5ea;
+            border-radius: 6px;
+            color: #57606a;
+            font-weight: 700;
+            line-height: 40px;
+            text-align: center;
+            background: #f8faf9;
+        }
+
+        .advanced-filter__clear:hover {
+            color: #7fad39;
+            border-color: #7fad39;
+            text-decoration: none;
+        }
+    </style>
+}

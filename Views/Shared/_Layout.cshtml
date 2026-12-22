@@ -1,0 +1,480 @@
+﻿@using Microsoft.AspNetCore.Hosting
+@using Microsoft.AspNetCore.Mvc.ViewEngines
+@using Microsoft.AspNetCore.Http
+@using Newtonsoft.Json
+@using WebApplication1.Models
+@inject IWebHostEnvironment Environment
+@inject ICompositeViewEngine Engine
+<!DOCTYPE html>
+<html lang="zxx">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <title>Ogani | @ViewData["Title"]</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@200;300;400;600;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <link rel="stylesheet" href="~/css/bootstrap.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/font-awesome.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/elegant-icons.css" type="text/css">
+    <link rel="stylesheet" href="~/css/nice-select.css" type="text/css">
+    <link rel="stylesheet" href="~/css/jquery-ui.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/owl.carousel.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/slicknav.min.css" type="text/css">
+    <link rel="stylesheet" href="~/css/style.css" type="text/css">
+    <style>
+        .ogani-chat-widget {
+            position: fixed;
+            right: 18px;
+            bottom: 18px;
+            z-index: 1050;
+            font-family: Cairo, Arial, sans-serif;
+        }
+
+        .ogani-chat-toggle {
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            border: 0;
+            color: #fff;
+            background: #7fad39;
+            box-shadow: 0 8px 22px rgba(0, 0, 0, .18);
+        }
+
+        .ogani-chat-panel {
+            display: none;
+            width: 320px;
+            max-width: calc(100vw - 36px);
+            background: #fff;
+            border: 1px solid #e5e5e5;
+            box-shadow: 0 10px 28px rgba(0, 0, 0, .16);
+            margin-bottom: 10px;
+        }
+
+        .ogani-chat-panel.is-open {
+            display: block;
+        }
+
+        .ogani-chat-header {
+            background: #7fad39;
+            color: #fff;
+            padding: 10px 12px;
+            font-weight: 700;
+        }
+
+        .ogani-chat-messages {
+            height: 260px;
+            overflow-y: auto;
+            padding: 12px;
+            background: #f7f8f5;
+        }
+
+        .ogani-chat-message {
+            margin-bottom: 8px;
+        }
+
+        .ogani-chat-message span {
+            display: inline-block;
+            padding: 8px 10px;
+            background: #fff;
+            border: 1px solid #e7e7e7;
+        }
+
+        .ogani-chat-message.admin {
+            text-align: right;
+        }
+
+        .ogani-chat-message.admin span {
+            background: #7fad39;
+            color: #fff;
+            border-color: #7fad39;
+        }
+
+        .ogani-chat-form {
+            display: flex;
+            gap: 6px;
+            padding: 10px;
+            border-top: 1px solid #eee;
+        }
+
+        .ogani-chat-form input {
+            flex: 1;
+            border: 1px solid #ddd;
+            padding: 8px;
+        }
+
+        .ogani-chat-form button {
+            border: 0;
+            background: #7fad39;
+            color: #fff;
+            padding: 8px 12px;
+        }
+    </style>
+    @RenderSection("Head", required: false)
+</head>
+<body>
+    @{
+        var cartJson = Context.Session.GetString("Cart");
+        var cart = string.IsNullOrEmpty(cartJson) ? new List<CartItem>() : JsonConvert.DeserializeObject<List<CartItem>>(cartJson);
+        var cartCount = cart?.Count ?? 0;
+        var cartTotalValue = cart?.Sum(item => item.Price * item.Quantity) ?? 0m;
+        var cartTotal = cartTotalValue % 1 == 0 ? cartTotalValue.ToString("#,##0") : cartTotalValue.ToString("#,##0.##");
+    }
+
+    <div id="preloder">
+        <div class="loader"></div>
+    </div>
+
+    <div class="humberger__menu__overlay"></div>
+    <div class="humberger__menu__wrapper">
+        <div class="humberger__menu__logo">
+            <a href="~/"><img src="~/images/logo.png" alt=""></a>
+        </div>
+        <div class="humberger__menu__cart">
+            <ul>
+                <li><a href="~/Order"><i class="fa fa-shopping-cart"></i></a></li>
+                <li><a href="#"><i class="fa fa-heart"></i> <span id="wishlist-count-mobile">0</span></a></li>
+                <li><a asp-controller="Cart" asp-action="Index"><i class="fa fa-shopping-bag"></i> <span id="cart-count-mobile">@cartCount</span></a></li>
+            </ul>
+            <div class="header__cart__price">Tổng: <span>@cartTotal đ</span></div>
+        </div>
+        <div class="humberger__menu__widget">
+            <div class="header__top__right__language">
+                <div>Vietnamese</div>
+                <span class="arrow_carrot-down"></span>
+                <ul>
+                    <li><a href="#">Vietnamese</a></li>
+                    <li><a href="#">English</a></li>
+                </ul>
+            </div>
+            <div class="header__top__right__auth">
+                @await Html.PartialAsync("_LoginPartial")
+            </div>
+        </div>
+        <nav class="humberger__menu__nav mobile-menu">
+            <ul>
+                <li class="active"><a href="~/">Trang chủ</a></li>
+                <li><a href="~/Shop">Shop</a></li>
+                <li><a asp-controller="Order" asp-action="Track">Theo dõi đơn</a></li>
+                @if (User.Identity?.IsAuthenticated == true)
+                {
+                    <li><a href="/User/MyVouchers">Voucher</a></li>
+                }
+                <li><a href="~/Blog">Blog</a></li>
+                <li><a href="~/Contact">Hỗ trợ</a></li>
+            </ul>
+        </nav>
+        <div id="mobile-menu-wrap"></div>
+        <div class="header__top__right__social">
+            <a href="#"><i class="fa fa-facebook"></i></a>
+            <a href="#"><i class="fa fa-twitter"></i></a>
+        </div>
+        <div class="humberger__menu__contact">
+            <ul>
+                <li><i class="fa fa-envelope"></i> nt.6924.thuong@gmail.com</li>
+                <li>Miễn phí vận chuyển</li>
+            </ul>
+        </div>
+    </div>
+
+    <header class="header">
+        <div class="header__top">
+            <div class="container">
+                <div class="row">
+                    <div class="col-lg-5 col-md-5">
+                        <div class="header__top__left">
+                            <ul>
+                                <li><i class="fa fa-envelope"></i> nt.6924.thuong@gmail.com</li>
+                                <li>Miễn phí vận chuyển</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <div class="col-lg-7 col-md-7">
+                        <div class="header__top__right">
+                            <div class="header__top__right__social">
+                                <a href="#"><i class="fa fa-facebook"></i></a>
+                                <a href="#"><i class="fa fa-twitter"></i></a>
+                            </div>
+                            <div class="header__top__right__language">
+                                <div>Vietnamese</div>
+                                <span class="arrow_carrot-down"></span>
+                                <ul>
+                                    <li><a href="#">Vietnamese</a></li>
+                                    <li><a href="#">English</a></li>
+                                </ul>
+                            </div>
+                            <div class="header__top__right__auth">
+                                @await Html.PartialAsync("_LoginPartial")
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3">
+                    <div class="header__logo">
+                        <a href="~/"><img src="~/images/logo.png" alt=""></a>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <nav class="header__menu">
+                        <ul>
+                            <li class="active"><a href="~/">Trang chủ</a></li>
+                            <li><a href="~/Shop">Shop</a></li>
+                            <li><a asp-controller="Order" asp-action="Track">Theo dõi đơn</a></li>
+                            @if (User.Identity?.IsAuthenticated == true)
+                            {
+                                <li><a href="/User/MyVouchers">Voucher</a></li>
+                            }
+                            <li><a href="~/Blog">Blog</a></li>
+                            <li><a href="~/Contact">Hỗ trợ</a></li>
+                        </ul>
+                    </nav>
+                </div>
+                <div class="col-lg-3">
+                    <div class="header__cart">
+                        <ul>
+                            <li><a href="~/Order"><i class="fa fa-shopping-cart"></i></a></li>
+                            <li><a href="#"><i class="fa fa-heart"></i> <span id="wishlist-count">0</span></a></li>
+                            <li><a asp-controller="Cart" asp-action="Index"><i class="fa fa-shopping-bag"></i> <span id="cart-count">@cartCount</span></a></li>
+                        </ul>
+                        <div class="header__cart__price">Tổng: <span>@cartTotal đ</span></div>
+                    </div>
+                </div>
+            </div>
+            <div class="humberger__open">
+                <i class="fa fa-bars"></i>
+            </div>
+        </div>
+    </header>
+
+    @RenderBody()
+
+    <div class="ogani-chat-widget">
+        <div class="ogani-chat-panel" id="oganiChatPanel">
+            <div class="ogani-chat-header">Hỗ trợ trực tuyến</div>
+            <div class="ogani-chat-messages" id="oganiChatMessages"></div>
+            <form class="ogani-chat-form" id="oganiChatForm">
+                <input type="text" id="oganiChatInput" placeholder="Nhập tin nhắn..." autocomplete="off" />
+                <button type="submit"><i class="fa fa-paper-plane"></i></button>
+            </form>
+        </div>
+        <button type="button" class="ogani-chat-toggle" id="oganiChatToggle" aria-label="Live chat">
+            <i class="fa fa-comments"></i>
+        </button>
+    </div>
+
+    <footer class="footer spad">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-3 col-md-6 col-sm-6">
+                    <div class="footer__about">
+                        <div class="footer__about__logo">
+                            <a href="~/"><img src="~/images/logo.png" alt=""></a>
+                        </div>
+                        <ul>
+                            <li>Địa chỉ: 60-49 Road 11378 New York</li>
+                            <li>Phone: 0702775390</li>
+                            <li>Email: nt.6924.thuong@gmail.com</li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6 offset-lg-1">
+                    <div class="footer__widget">
+                        <h6>Liên kết hữu ích</h6>
+                        <ul>
+                            <li><a href="#">Về chúng tôi</a></li>
+                            <li><a href="#">Về cửa hàng của chúng tôi</a></li>
+                            <li><a href="#">Mua sắm an toàn</a></li>
+                            <li><a href="#">Thông tin giao hàng</a></li>
+                        </ul>
+                        <ul>
+                            <li><a href="#">Chính sách bảo mật</a></li>
+                            <li><a href="#">Dịch vụ của chúng tôi</a></li>
+                            <li><a href="#">Liên hệ</a></li>
+                        </ul>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-12">
+                    <div class="footer__widget">
+                        <h6>Tham gia bản tin của chúng tôi ngay bây giờ</h6>
+                        <p>Nhận email cập nhật về cửa hàng mới nhất và các ưu đãi đặc biệt của chúng tôi.</p>
+                        <form action="#">
+                            <input type="text" placeholder="Nhập thư của bạn">
+                            <button type="submit" class="site-btn">Gửi ngay</button>
+                        </form>
+                        <div class="footer__widget__social">
+                            <a href="#"><i class="fa fa-facebook"></i></a>
+                            <a href="#"><i class="fa fa-instagram"></i></a>
+                            <a href="#"><i class="fa fa-twitter"></i></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-lg-12">
+                    <div class="footer__copyright">
+                        <div class="footer__copyright__text">
+                            <p>Bản quyền ©<script>document.write(new Date().getFullYear());</script> Mọi quyền được bảo lưu | Mẫu này được tạo ra bở Thương</p>
+                        </div>
+                        <div class="footer__copyright__payment"><img src="~/images/payment-item.png" alt=""></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="~/js/jquery-3.3.1.min.js"></script>
+    <script src="~/js/bootstrap.min.js"></script>
+    <script src="~/js/jquery.nice-select.min.js"></script>
+    <script src="~/js/jquery-ui.min.js"></script>
+    <script src="~/js/jquery.slicknav.js"></script>
+    <script src="~/js/mixitup.min.js"></script>
+    <script src="~/js/owl.carousel.min.js"></script>
+    <script src="~/js/main.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        // Dùng $(document).on() để đảm bảo nút ở mọi trang đều bắt được sự kiện
+        $(document).on('click', '.add-to-wishlist', function (e) {
+            e.preventDefault();
+            var productId = $(this).data('product-id');
+            var heartButton = $(this);
+
+            $.ajax({
+                url: '/Wishlist/ToggleWishlist',
+                type: 'POST',
+                data: { productId: productId },
+                success: function (response) {
+                    if (response.success) {
+                        if (response.isAdded) {
+                            heartButton.find('i').css('color', 'red');
+                            heartButton.find('span').css('color', 'red');
+                        } else {
+                            heartButton.find('i').css('color', '');
+                            heartButton.find('span').css('color', '');
+                        }
+                        $("#wishlist-count, #wishlist-count-mobile").text(response.wishlistCount);
+
+                        Swal.fire({ icon: 'success', title: 'Thành công', text: response.message, timer: 1500, showConfirmButton: false });
+                    }
+                }
+            });
+        });
+
+        $(document).on('click', '.add-to-cart', function (e) {
+            e.preventDefault();
+            var productId = $(this).data('product-id');
+            var quantityInput = $('#quantity-input').val();
+            var quantity = quantityInput ? parseInt(quantityInput) : 1;
+
+            $.ajax({
+                url: '/Cart/AddToCart',
+                type: 'POST',
+                data: { productId: productId, quantity: quantity },
+                success: function (response) {
+                    if (response.success) {
+                        $("#cart-count, #cart-count-mobile").text(response.cartCount);
+                        $(".header__cart__price span").text(response.cartTotal + "đ");
+
+                        Swal.fire({ icon: 'success', title: 'Thành công', text: response.message, timer: 1500, showConfirmButton: false });
+                    } else {
+                        Swal.fire({ icon: 'error', title: 'Lỗi', text: response.message });
+                    }
+                }
+            });
+        });
+
+        $(document).on('click', '.share-product', function (e) {
+            e.preventDefault();
+            var productName = $(this).data('product-name');
+            var productUrl = window.location.origin + $(this).data('product-url');
+            var shareText = `Xem ngay sản phẩm: ${productName} - ${productUrl}`;
+
+            Swal.fire({
+                title: 'Chia sẻ sản phẩm',
+                html: `
+                    <div>
+                        <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productUrl)}" target="_blank" class="btn btn-primary" style="margin: 5px;">
+                            <i class="fa fa-facebook"></i> Facebook
+                        </a>
+                        <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}" target="_blank" class="btn btn-info" style="margin: 5px; color: white;">
+                            <i class="fa fa-twitter"></i> Twitter
+                        </a>
+                    </div>
+                `,
+                showConfirmButton: false,
+                showCancelButton: true,
+                cancelButtonText: 'Đóng'
+            });
+        });
+
+        (function () {
+            var sessionId = localStorage.getItem('oganiChatSessionId') || '';
+            var panel = $('#oganiChatPanel');
+            var messagesEl = $('#oganiChatMessages');
+
+            function renderMessages(messages) {
+                if (!messages.length) {
+                    messagesEl.html('<div class="text-muted">Ogani sẵn sàng hỗ trợ bạn.</div>');
+                    return;
+                }
+
+                messagesEl.html(messages.map(function (m) {
+                    var cls = m.isAdminReply ? ' admin' : '';
+                    var sender = m.senderName || (m.isAdminReply ? 'Ogani' : 'Bạn');
+                    return '<div class="ogani-chat-message' + cls + '"><span><strong>' + sender + '</strong><br>' + m.message + '<br><small>' + m.time + '</small></span></div>';
+                }).join(''));
+                messagesEl.scrollTop(messagesEl[0].scrollHeight);
+            }
+
+            function loadMessages() {
+                $.get('/Support/ChatMessages', { sessionId: sessionId }, function (response) {
+                    sessionId = response.sessionId;
+                    localStorage.setItem('oganiChatSessionId', sessionId);
+                    renderMessages(response.messages || []);
+                });
+            }
+
+            $('#oganiChatToggle').on('click', function () {
+                panel.toggleClass('is-open');
+                if (panel.hasClass('is-open')) {
+                    loadMessages();
+                }
+            });
+
+            $('#oganiChatForm').on('submit', function (e) {
+                e.preventDefault();
+                var input = $('#oganiChatInput');
+                var message = input.val();
+                if (!message.trim()) return;
+
+                $.post('/Support/SendChatMessage', {
+                    sessionId: sessionId,
+                    senderName: '@(User.Identity?.IsAuthenticated == true ? User.Identity.Name : "Khách hàng")',
+                    message: message
+                }, function (response) {
+                    if (response.success) {
+                        sessionId = response.sessionId;
+                        localStorage.setItem('oganiChatSessionId', sessionId);
+                        input.val('');
+                        loadMessages();
+                    }
+                });
+            });
+
+            setInterval(function () {
+                if (panel.hasClass('is-open')) {
+                    loadMessages();
+                }
+            }, 8000);
+        })();
+    </script>
+</body>
+</html>

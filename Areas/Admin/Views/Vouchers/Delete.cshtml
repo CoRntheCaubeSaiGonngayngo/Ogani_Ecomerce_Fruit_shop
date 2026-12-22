@@ -1,0 +1,29 @@
+@model WebApplication1.Models.Voucher
+
+@{
+    ViewData["Title"] = "Xóa voucher";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-danger text-white">
+        <h4 class="mb-0">Xóa Voucher</h4>
+    </div>
+    <div class="card-body">
+        <p>Bạn có chắc muốn xóa voucher <strong>@Model.Code</strong>?</p>
+        <dl class="row">
+            <dt class="col-sm-3">% giảm</dt>
+            <dd class="col-sm-9">@Model.DiscountPercent.ToString("N0")%</dd>
+            <dt class="col-sm-3">Giảm tiền</dt>
+            <dd class="col-sm-9">@Model.DiscountAmount.ToString("N0") VNĐ</dd>
+            <dt class="col-sm-3">Số lượng</dt>
+            <dd class="col-sm-9">@Model.Quantity</dd>
+        </dl>
+        <form asp-action="Delete" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <button type="submit" class="btn btn-danger">Xóa</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Hủy</a>
+        </form>
+    </div>
+</div>

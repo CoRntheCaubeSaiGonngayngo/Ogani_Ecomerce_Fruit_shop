@@ -1,0 +1,291 @@
+﻿@model List<WebApplication1.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Thanh toán";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var availableVouchers = ViewBag.AvailableVouchers as List<WebApplication1.Models.Voucher>;
+    var isVoucherAllowed = ViewBag.IsVoucherAllowed as bool? ?? false;
+}
+
+<!-- Breadcrumb Section Begin -->
+<section class="breadcrumb-section set-bg" data-setbg="images/breadcrumb.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>Thanh toán</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Home" asp-action="Index">Trang chủ</a>
+                        <span>Thanh toán</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- Breadcrumb Section End -->
+<!-- Checkout Section Begin -->
+<section class="checkout spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <h6>
+                    <span class="icon_tag_alt"></span> Có phiếu giảm giá? <a href="#">Bấm vào đây</a> để nhập mã của bạn
+                </h6>
+            </div>
+        </div>
+        <div class="checkout__form">
+            <h4>Chi tiết thanh toán</h4>
+            <form id="checkout-form">
+                <div class="row">
+                    <div class="col-lg-8 col-md-6">
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Tên<span>*</span></p>
+                                    <input type="text" name="firstName" required>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Họ<span>*</span></p>
+                                    <input type="text" name="lastName" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="checkout__input">
+                            <p>Quốc gia<span>*</span></p>
+                            <input type="text" name="country" required>
+                        </div>
+                        <div class="checkout__input">
+                            <p>Địa chỉ<span>*</span></p>
+                            <input type="text" name="address" placeholder="Street Address" class="checkout__input__add" required>
+                            <input type="text" name="address2" placeholder="Apartment, suite, unite ect (optional)">
+                        </div>
+                        <div class="checkout__input">
+                            <p>Thị trấn/Thành phố<span>*</span></p>
+                            <input type="text" name="city" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Số điện thoại<span>*</span></p>
+                                    <input type="text" name="phone" required>
+                                </div>
+                            </div>
+                            <div class="col-lg-6">
+                                <div class="checkout__input">
+                                    <p>Email<span>*</span></p>
+                                    <input type="email" name="email" required>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="checkout__input__checkbox">
+                            <label for="diff-acc">
+                                Gửi đến một địa chỉ khác?
+                                <input type="checkbox" id="diff-acc">
+                                <span class="checkmark"></span>
+                            </label>
+                        </div>
+                        <div class="checkout__input">
+                            <p>Ghi chú đặt hàng</p>
+                            <input type="text" name="orderNotes" placeholder="Notes about your order, e.g. special notes for delivery.">
+                        </div>
+                    </div>
+                    <div class="col-lg-4 col-md-6">
+                        <div class="checkout__order">
+                            <h4>Đơn hàng của bạn</h4>
+                            <div class="checkout__order__products">Các sản phẩm <span>Tổng cộng</span></div>
+                            <ul>
+                                @foreach (var item in Model)
+                                {
+                                    <li>@item.ProductName <span>@(item.Total % 1 == 0 ? item.Total.ToString("#,##0") + "đ" : item.Total.ToString("#,##0.##") + "đ")</span></li>
+                                }
+                            </ul>
+                            <div class="checkout__order__subtotal">Tổng phụ <span>@(Model.Sum(item => item.Total) % 1 == 0 ? Model.Sum(item => item.Total).ToString("#,##0") + "đ" : Model.Sum(item => item.Total).ToString("#,##0.##") + "đ")</span></div>
+                            <div class="checkout__input">
+                                <p>Mã giảm giá</p>
+                                @if (isVoucherAllowed)
+                                {
+                                    <div class="input-group">
+                                        <input type="text" name="voucherCode" id="voucherCode" class="form-control" placeholder="Nhập mã voucher nếu có">
+                                        <button type="button" id="applyVoucherBtn" class="btn btn-success">Áp dụng</button>
+                                    </div>
+                                    <small id="voucherMessage" class="d-block mt-2"></small>
+                                    @if (availableVouchers != null && availableVouchers.Any())
+                                    {
+                                        <div class="mt-2">
+                                            @foreach (var voucher in availableVouchers.Take(4))
+                                            {
+                                                <button type="button" class="btn btn-outline-success btn-sm voucher-chip mb-1" data-code="@voucher.Code">
+                                                    @voucher.Code
+                                                </button>
+                                            }
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <div class="alert alert-info mb-0">
+                                        Vui lòng <a href="/Account/Login?returnUrl=/CheckOut">đăng nhập</a> để xem và sử dụng voucher.
+                                    </div>
+                                }
+                            </div>
+                            <div class="checkout__order__subtotal" id="discountRow" style="display:none;">Giảm giá <span id="discountAmount">0đ</span></div>
+                            <div class="checkout__order__total">Tổng cộng <span id="finalPrice">@(Model.Sum(item => item.Total) % 1 == 0 ? Model.Sum(item => item.Total).ToString("#,##0") + "đ" : Model.Sum(item => item.Total).ToString("#,##0.##") + "đ")</span></div>
+                            <div class="checkout__input__checkbox">
+                                <label for="sepay">
+                                    Chuyển khoản ngân hàng qua SePay
+                                    <input type="radio" id="sepay" name="paymentMethod" value="sepay" checked>
+                                    <span class="checkmark"></span>
+                                </label>
+                            </div>
+                            <button type="submit" class="site-btn" id="placeOrderBtn">VUI LÒNG ĐẶT HÀNG</button>
+                        </div>
+                        <div class="checkout__order qr-code-section" style="display: none;">
+                            <h4>Quét mã để thanh toán</h4>
+                            <img id="qrImage" src="" alt="Mã QR thanh toán SePay" style="width: 100%; max-width: 320px; height: auto; display: block; margin: 0 auto 20px;">
+                            <p>Ngân hàng: <strong id="bankName"></strong></p>
+                            <p>Số tài khoản: <strong id="bankAccountNumber"></strong></p>
+                            <p>Chủ tài khoản: <strong id="bankAccountName"></strong></p>
+                            <p>Nội dung chuyển khoản: <strong id="paymentCode"></strong></p>
+                            <p>Số tiền thanh toán: <strong id="qrAmount"></strong></p>
+                            <p id="paymentStatus" class="text-warning">Đang chờ SePay xác nhận thanh toán...</p>
+                        </div>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</section>
+<!-- Checkout Section End -->
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        $(document).ready(function () {
+            let currentTotalText = $("#finalPrice").text();
+
+            $('#applyVoucherBtn').on('click', function () {
+                applyVoucher();
+            });
+
+            $('.voucher-chip').on('click', function () {
+                $('#voucherCode').val($(this).data('code'));
+                applyVoucher();
+            });
+
+            function applyVoucher() {
+                $.ajax({
+                    url: '@Url.Action("ValidateVoucher", "CheckOut")',
+                    type: 'POST',
+                    data: { voucherCode: $('#voucherCode').val() },
+                    success: function (response) {
+                        if (response.success) {
+                            currentTotalText = response.totalText;
+                            $("#finalPrice").text(response.totalText);
+                            $("#discountAmount").text("-" + response.discountText);
+                            $("#discountRow").toggle(response.discountAmount > 0);
+                            $("#voucherMessage").removeClass("text-danger").addClass("text-success").text(response.message);
+                        } else {
+                            $("#discountRow").hide();
+                            $("#voucherMessage").removeClass("text-success").addClass("text-danger").text(response.message);
+                        }
+                    },
+                    error: function () {
+                        $("#voucherMessage").removeClass("text-success").addClass("text-danger").text("Không thể kiểm tra voucher.");
+                    }
+                });
+            }
+
+            $('#checkout-form').on('submit', function (e) {
+                e.preventDefault();
+
+                var paymentMethod = $('input[name="paymentMethod"]:checked').val();
+                if (paymentMethod !== "sepay") {
+                    Swal.fire({
+                        icon: 'warning',
+                        title: 'Cảnh báo',
+                        text: 'Vui lòng chọn thanh toán SePay.'
+                    });
+                    return;
+                }
+
+                handleSePayPayment();
+            });
+
+            function handleSePayPayment() {
+                const formData = $('#checkout-form').serialize();
+                $.ajax({
+                    url: '@Url.Action("Checkout", "CheckOut")',
+                    type: 'POST',
+                    data: formData,
+                    success: function (response) {
+                        if (response.success) {
+                            $("#qrImage").attr("src", response.qrUrl);
+                            $("#qrAmount").text(response.totalText || currentTotalText);
+                            if (response.totalText) {
+                                $("#finalPrice").text(response.totalText);
+                            }
+                            $("#bankName").text(response.bankName);
+                            $("#bankAccountNumber").text(response.bankAccountNumber);
+                            $("#bankAccountName").text(response.bankAccountName || "");
+                            $("#paymentCode").text(response.paymentCode);
+                            $(".qr-code-section").show();
+                            $("#placeOrderBtn").hide();
+                            checkSePayPayment(response.transactionId);
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Lỗi',
+                            text: 'Đã xảy ra lỗi khi tạo giao dịch.'
+                        });
+                    }
+                });
+            }
+
+            function checkSePayPayment(transactionId) {
+                let interval = setInterval(function () {
+                    $.ajax({
+                        url: '@Url.Action("SePayPaymentStatus", "CheckOut")',
+                        type: 'GET',
+                        data: { transactionId: transactionId },
+                        success: function (response) {
+                            if (response.status === "Success") {
+                                clearInterval(interval);
+                                $(".qr-code-section").html(`
+                                            <div class="text-center">
+                                                <i class="fa fa-check-circle text-success" style="font-size: 50px;"></i>
+                                                <p class="mt-3 h5">Thanh toán thành công!</p>
+                                            </div>
+                                        `);
+                                Swal.fire({
+                                    icon: 'success',
+                                    title: 'Thanh toán thành công',
+                                    text: response.message,
+                                    timer: 1500
+                                }).then(() => {
+                                    window.location.href = '@Url.Action("Index", "Cart")';
+                                });
+                            } else if (response.status === "Failed") {
+                                clearInterval(interval);
+                                $("#paymentStatus").removeClass("text-warning").addClass("text-danger").text("Giao dịch cần được hỗ trợ kiểm tra.");
+                            }
+                        },
+                        error: function () {
+                            console.error("Không thể kiểm tra trạng thái giao dịch.");
+                        }
+                    });
+                }, 3000);
+            }
+        });
+    </script>
+}

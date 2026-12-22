@@ -1,0 +1,106 @@
+@model WebApplication1.Models.MyVouchersViewModel
+@using WebApplication1.Services
+
+@{
+    ViewData["Title"] = "My Voucher & Tích điểm";
+}
+
+<section class="breadcrumb-section set-bg" data-setbg="/images/breadcrumb.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>My Voucher</h2>
+                    <div class="breadcrumb__option">
+                        <a href="~/Home">Trang chủ</a>
+                        <span>Tích điểm</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="checkout spad">
+    <div class="container">
+        <div class="row mb-4">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Điểm tích lũy</h5>
+                        <p class="h3">@Model.User.RewardPoints</p>
+                        <small>1 điểm cho mỗi 1,000đ từ đơn giao thành công.</small>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Hạng thành viên</h5>
+                        <p class="h3">@Model.User.CustomerRank</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5>Đơn đã giao</h5>
+                        <p class="h3">@Model.DeliveredOrders.Count</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <h4>Voucher khả dụng</h4>
+        <div class="row">
+            @if (Model.AvailableVouchers.Any())
+            {
+                @foreach (var voucher in Model.AvailableVouchers)
+                {
+                    <div class="col-md-4 mb-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <h5>@voucher.Code</h5>
+                                <p>
+                                    @(voucher.DiscountPercent > 0 ? $"Giảm {voucher.DiscountPercent:N0}%" : $"Giảm {voucher.DiscountAmount:N0} VNĐ")
+                                </p>
+                                <p>Đơn tối thiểu: @voucher.MinOrderAmount.ToString("N0") VNĐ</p>
+                                <p class="mb-1"><small>Điều kiện: @VoucherEligibilityService.AudienceLabel(voucher)</small></p>
+                                <small>Hạn dùng: @voucher.ExpiryDate.ToString("dd/MM/yyyy") - Còn @voucher.Quantity mã</small>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+            else
+            {
+                <div class="col-12">
+                    <div class="alert alert-info">Hiện chưa có voucher khả dụng.</div>
+                </div>
+            }
+        </div>
+
+        <h4 class="mt-4">Đơn hàng đã giao gần đây</h4>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Mã đơn</th>
+                    <th>Ngày đặt</th>
+                    <th>Tổng tiền</th>
+                    <th>Voucher</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var order in Model.DeliveredOrders.Take(10))
+                {
+                    <tr>
+                        <td>@order.Id</td>
+                        <td>@order.OrderDate.ToString("dd/MM/yyyy HH:mm")</td>
+                        <td>@order.TotalAmount.ToString("N0") VNĐ</td>
+                        <td>@(string.IsNullOrEmpty(order.VoucherCode) ? "-" : order.VoucherCode)</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>

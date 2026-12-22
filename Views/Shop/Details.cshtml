@@ -1,0 +1,426 @@
+﻿@model WebApplication1.Models.Product
+
+@{
+    ViewData["Title"] = Model.Name;
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+@section Head {
+    <meta property="og:title" content="@Model.Name" />
+    <meta property="og:description" content="@Model.Description" />
+    <meta property="og:image" content="@(string.IsNullOrEmpty(Model.ImageUrl) ? "https://yourdomain.com/images/product/default.jpg" : Model.ImageUrl)" />
+    <meta property="og:url" content="@Url.Action("Details", "Shop", new { id = Model.Id }, protocol: Context.Request.Scheme)" />
+    <meta property="og:type" content="product" />
+}
+
+<section class="breadcrumb-section set-bg" data-setbg="/images/breadcrumb.jpg">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12 text-center">
+                <div class="breadcrumb__text">
+                    <h2>@Model.Name</h2>
+                    <div class="breadcrumb__option">
+                        <a asp-controller="Home" asp-action="Index">Home </a>
+                        <a asp-controller="Shop" asp-action="Index">@(Model.Category?.Name ?? "Shop") </a>
+                        <span>@Model.Name</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="product-details spad">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-6 col-md-6">
+                <div class="product__details__pic">
+                    <div class="product__details__pic__item">
+                        <img class="product__details__pic__item--large"
+                             src="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/product/details/product-details-1.jpg" : Model.ImageUrl)"
+                             alt="@Model.Name">
+                    </div>
+                    @if (Model.ProductImages != null && Model.ProductImages.Any())
+                    {
+                        <div class="product__details__pic__slider owl-carousel">
+                            @foreach (var image in Model.ProductImages)
+                            {
+                                <img data-imgbigurl="@image.ImageUrl"
+                                     src="@image.ImageUrl" alt="@Model.Name">
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+                <div class="product__details__text">
+                    <h3>@Model.Name</h3>
+                    <div class="product__details__rating">
+                        @for (int i = 1; i <= 5; i++)
+                        {
+                            if (i <= Model.Rating)
+                            {
+                                <i class="fa fa-star"></i>
+                            }
+                            else if (i - Model.Rating < 1)
+                            {
+                                <i class="fa fa-star-half-o"></i>
+                            }
+                            else
+                            {
+                                <i class="fa fa-star-o"></i>
+                            }
+                        }
+                        <span>(@(Model.Reviews?.Count ?? 0) reviews)</span>
+                    </div>
+                    @if (Model.Discount.HasValue && Model.Discount > 0)
+                    {
+                        <span>
+                            Giá gốc:
+                            @(
+                                                    Model.Price % 1 == 0
+                                                    ? Model.Price.ToString("#,##0")
+                                                    : Model.Price.ToString("#,##0.##")
+                                                    )
+                    </span>
+                                        }
+                    <div class="product__details__price">
+                        Giá:
+                        @if (Model.Discount.HasValue && Model.Discount > 0)
+                        {
+                            var discountedPrice = Model.Price;
+                            @(discountedPrice % 1 == 0
+                                                    ? discountedPrice.ToString("#,##0")
+                                                    : discountedPrice.ToString("#,##0.##"))
+                                                }
+                        else
+                        {
+                            @(Model.Price % 1 == 0
+                                                    ? Model.Price.ToString("#,##0")
+                                                    : Model.Price.ToString("#,##0.##"))
+                                                }
+                    </div>
+                    <p>@Model.Description</p>
+                    <p><strong>Kho hàng:</strong> @(Model.Stock > 0 ? $"Còn {Model.Stock} sản phẩm" : "Cháy hàng")</p>
+                    <div class="product__details__quantity">
+                        <div class="quantity">
+                            <div class="pro-qty">
+                                <input type="text" value="1" id="quantity-input" @(Model.Stock <= 0 ? "disabled" : "")>
+                            </div>
+                        </div>
+                    </div>
+                    @if (Model.Stock > 0)
+                    {
+                        <a href="#" class="primary-btn add-to-cart" data-product-id="@Model.Id">Thêm vào giỏ</a>
+                    }
+                    else
+                    {
+                        <span class="primary-btn disabled" style="background:#999; cursor:not-allowed;">Cháy hàng</span>
+                    }
+                    <a href="#" class="heart-icon add-to-wishlist" data-product-id="@Model.Id"><span class="icon_heart_alt"></span></a>
+                    <ul>
+                        <li><b>Vận chuyển</b> <span>Giao hàng trong 01 ngày. <samp>Nhận hàng miễn phí ngay hôm nay</samp></span></li>
+                        <li>
+                            <b>Giảm giá</b>
+                            <span>
+                                @(Model.Discount.HasValue && Model.Discount > 0
+                                                                ? $"Đang giảm {Model.Discount}%"
+                                                                : "Không giảm giá")
+                            </span>
+                        </li>
+                        <li>
+                            <b>Chia sẻ trên</b>
+                            <div class="share">
+                                <a href="#" class="share-product"
+                                   data-product-name="@Model.Name"
+                                   data-product-url="@Url.Action("Details", "Shop", new { id = Model.Id }, protocol: Context.Request.Scheme)"
+                                   data-product-image="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/product/default.jpg" : Model.ImageUrl)">
+                                    <i class="fa fa-facebook"></i>
+                                </a>
+                                <a href="#" class="share-product"
+                                   data-product-name="@Model.Name"
+                                   data-product-url="@Url.Action("Details", "Shop", new { id = Model.Id }, protocol: Context.Request.Scheme)"
+                                   data-product-image="@(string.IsNullOrEmpty(Model.ImageUrl) ? "/images/product/default.jpg" : Model.ImageUrl)">
+                                    <i class="fa fa-twitter"></i>
+                                </a>
+                                <a href="#"><i class="fa fa-instagram"></i></a>
+                                <a href="#"><i class="fa fa-pinterest"></i></a>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="col-lg-12">
+                <div class="product__details__tab">
+                    <ul class="nav nav-tabs" role="tablist">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="tab" href="#tabs-1" role="tab" aria-selected="true">Mô tả</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabs-2" role="tab" aria-selected="false">Thông tin</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabs-3" role="tab" aria-selected="false">Đánh giá <span>(@(Model.Reviews?.Count ?? 0))</span></a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="tab" href="#tabs-4" role="tab" aria-selected="false">Hỏi đáp <span>(@(Model.ProductQuestions?.Count ?? 0))</span></a>
+                        </li>
+                    </ul>
+                    <div class="tab-content">
+                        <div class="tab-pane active" id="tabs-1" role="tabpanel">
+                            <div class="product__details__tab__desc">
+                                <h6>Mô tả sản phẩm</h6>
+                                <p>@Model.Description</p>
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="tabs-2" role="tabpanel">
+                            <div class="product__details__tab__desc">
+                                <h6>Thông tin sản phẩm</h6>
+                                <p>
+                                    Danh mục: @(Model.Category?.Name ?? "Uncategorized")<br />
+                                    Giá: @(Model.Price % 1 == 0 ? Model.Price.ToString("#,##0") : Model.Price.ToString("#,##0.##"))<br />
+                                    Kho hàng: @(Model.Stock > 0 ? $"Còn {Model.Stock} sản phẩm" : "Cháy hàng")<br />
+                                    Giảm giá: @(Model.Discount.HasValue && Model.Discount > 0 ? $"Đang giảm {Model.Discount}%" : "Không giảm giá")<br />
+                                </p>
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="tabs-3" role="tabpanel">
+                            <div class="product__details__tab__desc">
+                                <h6>Đánh giá sản phẩm</h6>
+                                @if (Model.Reviews != null && Model.Reviews.Any())
+                                {
+                                    foreach (var review in Model.Reviews)
+                                    {
+                                        <p>@review.Comment <small>- Rating: @review.Rating</small></p>
+                                    }
+                                }
+                                else
+                                {
+                                    <p>Chưa có đánh giá nào.</p>
+                                }
+                            </div>
+                        </div>
+                        <div class="tab-pane" id="tabs-4" role="tabpanel">
+                            <div class="product__details__tab__desc">
+                                <h6>Hỏi đáp sản phẩm</h6>
+                                @if (TempData["QuestionMessage"] != null)
+                                {
+                                    <div class="alert alert-success">@TempData["QuestionMessage"]</div>
+                                }
+                                @if (Model.ProductQuestions != null && Model.ProductQuestions.Any())
+                                {
+                                    foreach (var question in Model.ProductQuestions.OrderByDescending(q => q.CreatedAt))
+                                    {
+                                        <div class="border-bottom pb-3 mb-3">
+                                            <p><strong>@(string.IsNullOrEmpty(question.UserName) ? "Khách hàng" : question.UserName):</strong> @question.QuestionText</p>
+                                            @if (question.IsAnswered)
+                                            {
+                                                <p class="mb-0"><strong>Ogani:</strong> @question.AnswerText</p>
+                                            }
+                                            else
+                                            {
+                                                <small>Câu hỏi đang chờ phản hồi.</small>
+                                            }
+                                        </div>
+                                    }
+                                }
+                                else
+                                {
+                                    <p>Chưa có câu hỏi nào.</p>
+                                }
+
+                                <form asp-controller="Support" asp-action="AskProductQuestion" method="post" class="mt-4">
+                                    @Html.AntiForgeryToken()
+                                    <input type="hidden" name="productId" value="@Model.Id" />
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <input type="text" name="userName" class="form-control mb-3" placeholder="Tên của bạn" />
+                                        </div>
+                                        <div class="col-md-6">
+                                            <input type="email" name="userEmail" class="form-control mb-3" placeholder="Email" />
+                                        </div>
+                                    </div>
+                                    <textarea name="questionText" class="form-control mb-3" rows="3" placeholder="Nhập câu hỏi về sản phẩm..." required></textarea>
+                                    <button type="submit" class="site-btn">GỬI CÂU HỎI</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="related-product">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-12">
+                <div class="section-title related__product__title">
+                    <h2>Sản phẩm liên quan</h2>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            @foreach (var product in ViewBag.RelatedProducts as List<WebApplication1.Models.Product>)
+            {
+                <div class="col-lg-3 col-md-4 col-sm-6">
+                    <div class="product__item">
+                        <div class="product__item__pic set-bg" data-setbg="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/product/default.jpg" : product.ImageUrl)">
+                            <ul class="product__item__pic__hover">
+                                <li><a href="#" class="add-to-wishlist" data-product-id="@product.Id"><i class="fa fa-heart"></i></a></li>
+                                <li>
+                                    <a href="#" class="share-product"
+                                       data-product-name="@product.Name"
+                                       data-product-url="@Url.Action("Details", "Shop", new { id = product.Id }, protocol: Context.Request.Scheme)"
+                                       data-product-image="@(string.IsNullOrEmpty(product.ImageUrl) ? "/images/product/default.jpg" : product.ImageUrl)">
+                                        <i class="fa fa-retweet"></i>
+                                    </a>
+                                </li>
+                                <li>
+                                    @if (product.Stock > 0)
+                                    {
+                                        <a href="#" class="add-to-cart" data-product-id="@product.Id">
+                                            <i class="fa fa-shopping-cart"></i>
+                                        </a>
+                                    }
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="product__item__text">
+                            <h6><a asp-controller="Shop" asp-action="Details" asp-route-id="@product.Id">@product.Name</a></h6>
+                            <h5>
+                                @(product.Price % 1 == 0
+                                                            ? product.Price.ToString("#,##0")
+                                                            : product.Price.ToString("#,##0.##"))
+                        </h5>
+                    </div>
+                </div>
+            </div>
+                        }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script>
+        $(document).ready(function () {
+            // Xử lý thêm vào giỏ hàng
+            $('.add-to-cart').click(function (e) {
+                e.preventDefault();
+                var productId = $(this).data('product-id');
+                var quantity = parseInt($('#quantity-input').val()) || 1;
+
+                $.ajax({
+                    url: '@Url.Action("AddToCart", "Cart")',
+                    type: 'POST',
+                    data: { productId: productId, quantity: quantity },
+                    success: function (response) {
+                        if (response.success) {
+                            $("#cart-count").text(response.cartCount);
+                            $("#cart-count-mobile").text(response.cartCount);
+                            $(".header__cart__price span").text(response.cartTotal + "đ");
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Thất bại',
+                            text: 'Có lỗi xảy ra khi thêm vào giỏ hàng.'
+                        });
+                    }
+                });
+            });
+
+            // ĐÃ THÊM: Xử lý bấm tim yêu thích sản phẩm bằng AJAX
+            $('.add-to-wishlist').click(function (e) {
+                e.preventDefault();
+                var productId = $(this).data('product-id');
+                var heartButton = $(this);
+
+                $.ajax({
+                    url: '/Wishlist/ToggleWishlist',
+                    type: 'POST',
+                    data: { productId: productId },
+                    success: function (response) {
+                        if (response.success) {
+                            if (response.isAdded) {
+                                heartButton.find('i').css('color', 'red');
+                                heartButton.find('span').css('color', 'red');
+                            } else {
+                                heartButton.find('i').css('color', '');
+                                heartButton.find('span').css('color', '');
+                            }
+
+                            $("#wishlist-count").text(response.wishlistCount);
+                            $("#wishlist-count-mobile").text(response.wishlistCount);
+
+                            Swal.fire({
+                                icon: 'success',
+                                title: 'Thành công',
+                                text: response.message,
+                                timer: 1500,
+                                showConfirmButton: false
+                            });
+                        } else {
+                            Swal.fire({
+                                icon: 'error',
+                                title: 'Lỗi',
+                                text: response.message
+                            });
+                        }
+                    },
+                    error: function () {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Thất bại',
+                            text: 'Không thể xử lý yêu cầu sản phẩm yêu thích.'
+                        });
+                    }
+                });
+            });
+
+            // Xử lý chia sẻ sản phẩm
+            $('.share-product').click(function (e) {
+                e.preventDefault();
+                var productName = $(this).data('product-name');
+                var productUrl = $(this).data('product-url');
+                var productImage = $(this).data('product-image');
+
+                var shareText = `Check out this product: ${productName} - ${productUrl}`;
+
+                Swal.fire({
+                    title: 'Share this product',
+                    html: `
+                        <div>
+                            <a href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(productUrl)}" target="_blank" class="btn btn-primary" style="margin: 5px;">
+                                <i class="fa fa-facebook"></i> Share on Facebook
+                            </a>
+                            <a href="https://twitter.com/intent/tweet?text=${encodeURIComponent(shareText)}" target="_blank" class="btn btn-info" style="margin: 5px;">
+                                <i class="fa fa-twitter"></i> Share on Twitter
+                            </a>
+                        </div>
+                    `,
+                    showConfirmButton: false,
+                    showCancelButton: true,
+                    cancelButtonText: 'Close'
+                });
+            });
+        });
+    </script>
+}

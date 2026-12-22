@@ -1,0 +1,23 @@
+@model WebApplication1.Areas.Admin.Models.UserAdminEditViewModel
+
+@{
+    ViewData["Title"] = "Sửa người dùng";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="card shadow-sm border-0 mt-4">
+    <div class="card-header bg-primary text-white"><h4 class="mb-0">Sửa Người Dùng</h4></div>
+    <div class="card-body">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="Id" />
+            <partial name="_UserForm" model="Model" />
+            <button type="submit" class="btn btn-success">Lưu thay đổi</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Quay lại</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

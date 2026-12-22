@@ -1,0 +1,84 @@
+@model WebApplication1.Models.Voucher
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="mb-3">
+    <label asp-for="Code" class="form-label">Mã voucher</label>
+    <input asp-for="Code" class="form-control" style="text-transform:uppercase" />
+    <span asp-validation-for="Code" class="text-danger"></span>
+</div>
+<div class="row">
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="DiscountPercent" class="form-label">% giảm</label>
+            <input asp-for="DiscountPercent" type="number" min="0" max="100" step="1" class="form-control" />
+            <span asp-validation-for="DiscountPercent" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="mb-3">
+            <label asp-for="DiscountAmount" class="form-label">Giảm tiền</label>
+            <input asp-for="DiscountAmount" type="number" min="0" step="1000" class="form-control" />
+            <span asp-validation-for="DiscountAmount" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+<div class="row">
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="MinOrderAmount" class="form-label">Đơn tối thiểu</label>
+            <input asp-for="MinOrderAmount" type="number" min="0" step="1000" class="form-control" />
+            <span asp-validation-for="MinOrderAmount" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="ExpiryDate" class="form-label">Hạn dùng</label>
+            <input asp-for="ExpiryDate" type="date" class="form-control" value="@Model.ExpiryDate.ToString("yyyy-MM-dd")" />
+            <span asp-validation-for="ExpiryDate" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="mb-3">
+            <label asp-for="Quantity" class="form-label">Số lượng</label>
+            <input asp-for="Quantity" type="number" min="0" class="form-control" />
+            <span asp-validation-for="Quantity" class="text-danger"></span>
+        </div>
+    </div>
+</div>
+<div class="card border-info mb-3">
+    <div class="card-header bg-info text-white">Điều kiện dành riêng</div>
+    <div class="card-body">
+        <div class="mb-3">
+            <label asp-for="EligibleUserEmails" class="form-label">Email khách được dùng</label>
+            <textarea asp-for="EligibleUserEmails" rows="3" class="form-control" placeholder="Để trống nếu voucher dùng chung. Có thể nhập nhiều email, cách nhau bằng dấu phẩy hoặc xuống dòng."></textarea>
+            <small class="text-muted">Khi nhập email, chỉ những tài khoản có email này mới thấy và áp được voucher.</small>
+            <span asp-validation-for="EligibleUserEmails" class="text-danger"></span>
+        </div>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="RequiredCustomerRank" class="form-label">Hạng tối thiểu</label>
+                    <select asp-for="RequiredCustomerRank" class="form-control">
+                        <option value="">Không yêu cầu</option>
+                        <option value="Thuong">Thường</option>
+                        <option value="The Bac">Thẻ bạc</option>
+                        <option value="The Vang">Thẻ vàng</option>
+                        <option value="The Bach Kim">Thẻ bạch kim</option>
+                    </select>
+                    <span asp-validation-for="RequiredCustomerRank" class="text-danger"></span>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label asp-for="MinRewardPoints" class="form-label">Điểm tối thiểu</label>
+                    <input asp-for="MinRewardPoints" type="number" min="0" class="form-control" />
+                    <span asp-validation-for="MinRewardPoints" class="text-danger"></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+<div class="form-check mb-3">
+    <input asp-for="IsActive" class="form-check-input" />
+    <label asp-for="IsActive" class="form-check-label">Đang bật</label>
+</div>

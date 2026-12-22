@@ -1,0 +1,43 @@
+@model List<WebApplication1.Models.ProductQuestion>
+
+@{
+    ViewData["Title"] = "Hỏi đáp sản phẩm";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<h1>Hỏi đáp sản phẩm</h1>
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">@TempData["Success"]</div>
+}
+
+<table class="table table-bordered">
+    <thead>
+        <tr>
+            <th>Sản phẩm</th>
+            <th>Khách hàng</th>
+            <th>Câu hỏi</th>
+            <th>Trả lời</th>
+            <th>Trạng thái</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr>
+                <td>@item.Product?.Name</td>
+                <td>@item.UserName<br /><small>@item.UserEmail</small></td>
+                <td>@item.QuestionText<br /><small>@item.CreatedAt.ToString("dd/MM/yyyy HH:mm")</small></td>
+                <td>
+                    <form action="/Admin/Support/AnswerQuestion" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="id" value="@item.Id" />
+                        <textarea name="answerText" class="form-control" rows="3">@item.AnswerText</textarea>
+                        <button type="submit" class="btn btn-success btn-sm mt-2">Gửi trả lời</button>
+                    </form>
+                </td>
+                <td>@(item.IsAnswered ? "Đã trả lời" : "Chờ trả lời")</td>
+            </tr>
+        }
+    </tbody>
+</table>
